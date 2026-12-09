@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="uz" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HoYoVerse Hub UZ — Genshin Impact & Honkai: Star Rail</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+            display: ['Cinzel', 'serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            abyss: '#070913',
+            astral: '#0d1224',
+          },
+          animation: {
+            'float': 'float 6s ease-in-out infinite',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-8px)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #070913;
+      color: #f1f5f9;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(59, 130, 246, 0.14), transparent 35%),
+        radial-gradient(circle at 85% 20%, rgba(168, 85, 247, 0.14), transparent 35%),
+        radial-gradient(circle at 50% 85%, rgba(251, 191, 36, 0.06), transparent 45%);
+      min-height: 100vh;
+    }
+    .glass {
+      background: rgba(16, 23, 46, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    .glass-hover:hover {
+      border-color: rgba(168, 85, 247, 0.45);
+      transform: translateY(-3px);
+      box-shadow: 0 14px 30px -10px rgba(0, 0, 0, 0.65), 0 0 20px rgba(139, 92, 246, 0.15);
+    }
+    .rarity-5 {
+      background: linear-gradient(135deg, rgba(180, 110, 25, 0.35), rgba(30, 27, 46, 0.9));
+      border-color: rgba(251, 191, 36, 0.55);
+    }
+    .rarity-4 {
+      background: linear-gradient(135deg, rgba(126, 34, 206, 0.32), rgba(24, 24, 46, 0.9));
+      border-color: rgba(192, 132, 252, 0.45);
+    }
+    .rarity-3 {
+      background: linear-gradient(135deg, rgba(29, 78, 216, 0.3), rgba(20, 25, 45, 0.9));
+      border-color: rgba(96, 165, 250, 0.4);
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #070913; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #334155; }
+  </style>
+</head>
+<body class="antialiased selection:bg-purple-500/30 selection:text-purple-200">
+
+  <!-- ==================== AUTH GATE (LOGIN / REGISTER) ==================== -->
+  <div id="auth-screen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#050711]/95 backdrop-blur-xl">
+    <div class="w-full max-w-md glass border border-slate-700/70 rounded-3xl p-6 sm:p-8 space-y-6 relative overflow-hidden shadow-2xl">
+      <div class="absolute -right-14 -top-14 w-48 h-48 bg-blue-500/20 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute -left-14 -bottom-14 w-48 h-48 bg-purple-500/20 rounded-full blur-3xl pointer-events-none"></div>
+
+      <div class="relative z-10 text-center space-y-2">
+        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500 via-indigo-500 to-purple-600 flex items-center justify-center mx-auto shadow-lg shadow-purple-500/30">
+          <span class="font-display font-extrabold text-white text-2xl">✦</span>
+        </div>
+        <h1 class="font-display text-2xl font-extrabold text-white tracking-wide">HoYoVerse Hub UZ</h1>
+        <p class="text-xs text-slate-400">Google akkaunt shart emas — shunchaki ism va parol bilan kiring</p>
+      </div>
+
+      <!-- Mode Switcher (Kirish / Ro'yxatdan o'tish) -->
+      <div class="relative z-10 grid grid-cols-2 rounded-xl bg-slate-950/80 p-1 border border-slate-800">
+        <button type="button" id="mode-login" onclick="setAuthMode('login')" class="py-2 rounded-lg text-xs font-bold bg-white/15 text-white transition cursor-pointer">
+          Kirish
+        </button>
+        <button type="button" id="mode-register" onclick="setAuthMode('register')" class="py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition cursor-pointer">
+          Yangi profil
+        </button>
+      </div>
+
+      <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="relative z-10 space-y-4">
+        <div class="space-y-1.5">
+          <label for="auth-name" class="block text-xs font-semibold text-slate-300">Ism (Nickname)</label>
+          <input id="auth-name" type="text" required minlength="2" maxlength="24" placeholder="Masalan: Traveller_UZ"
+            class="w-full px-4 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700/80 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-purple-400" />
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="auth-password" class="block text-xs font-semibold text-slate-300">Parol</label>
+          <input id="auth-password" type="password" required minlength="3" placeholder="••••••••"
+            class="w-full px-4 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700/80 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-purple-400" />
+        </div>
+
+        <p id="auth-error" class="text-xs text-rose-400 hidden"></p>
+
+        <button type="submit" id="auth-submit-btn"
+          class="w-full py-3 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:brightness-110 text-white font-bold text-sm shadow-lg shadow-purple-600/25 transition cursor-pointer">
+          Kirish va 2,000 Primo + 2,000 Jade olish
+        </button>
+      </form>
+
+      <div class="relative z-10 rounded-2xl bg-amber-400/10 border border-amber-400/25 p-3.5 text-center space-y-1">
+        <div class="text-xs font-bold text-amber-300">🎁 Yangi foydalanuvchilarga sovg‘a:</div>
+        <div class="text-xs text-slate-200 font-mono">2,000 Primogem + 2,000 Stellar Jade</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="glass border-emerald-400/40 bg-emerald-950/80 text-emerald-200 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-sm font-medium">
+      <span class="text-emerald-400 text-base">✓</span>
+      <span id="toast-msg">Nusxalandi!</span>
+    </div>
+  </div>
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-40 glass border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <button onclick="switchTab('home')" class="flex items-center gap-3 text-left group cursor-pointer shrink-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 via-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-purple-500/20 group-hover:scale-105 transition">
+          <span class="font-display font-extrabold text-white text-lg">✦</span>
+        </div>
+        <div>
+          <div class="font-display font-bold text-base sm:text-lg tracking-wide text-white flex items-center gap-2">
+            HoYoVerse Hub
+            <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-400/30">UZ</span>
+          </div>
+          <p class="text-[11px] text-slate-400 hidden lg:block">Genshin Impact & Honkai: Star Rail Portal</p>
+        </div>
+      </button>
+
+      <nav class="flex items-center gap-1 sm:gap-2 overflow-x-auto no-scrollbar">
+        <button data-tab="home" onclick="switchTab('home')" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-white/10 text-white cursor-pointer">
+          Bosh sahifa
+        </button>
+        <button data-tab="builds" onclick="switchTab('builds')" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-400 hover:text-white hover:bg-white/5 cursor-pointer">
+          Builds & Tier
+        </button>
+        <button data-tab="gacha" onclick="switchTab('gacha')" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-400 hover:text-white hover:bg-white/5 cursor-pointer">
+          Wish / Warp
+        </button>
+        <button data-tab="codes" onclick="switchTab('codes')" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-400 hover:text-white hover:bg-white/5 cursor-pointer">
+          Kodlar
+        </button>
+      </nav>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Ambient Music Toggle -->
+        <button id="music-btn" onclick="toggleAmbientMusic()" title="Sokin fon musiqasi"
+          class="px-3 py-1.5 rounded-xl glass hover:bg-white/10 border border-slate-700/70 text-xs font-semibold text-slate-200 flex items-center gap-1.5 transition cursor-pointer">
+          <span id="music-icon">🎵</span>
+          <span id="music-label" class="hidden sm:inline">Musiqa: O‘chiq</span>
+        </button>
+
+        <!-- Current User & Logout -->
+        <div id="user-badge" class="hidden sm:flex items-center gap-2 text-xs bg-slate-900/90 border border-slate-800 px-3 py-1.5 rounded-xl">
+          <span class="text-purple-300 font-semibold" id="current-user-name">Mehmon</span>
+          <button onclick="logoutUser()" class="text-[11px] text-rose-400 hover:text-rose-300 font-semibold cursor-pointer">Chiqish</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
+
+    <!-- ==================== TAB 1: HOME ==================== -->
+    <section id="tab-home" class="tab-panel space-y-10">
+      <div class="relative overflow-hidden rounded-3xl glass border border-slate-700/60 p-6 sm:p-10">
+        <div class="absolute -right-16 -top-16 w-72 h-72 bg-blue-500/15 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -left-16 -bottom-16 w-72 h-72 bg-purple-500/15 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="relative z-10 max-w-3xl space-y-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-amber-400/10 text-amber-300 border border-amber-400/25">
+              <span>✦</span> Teyvat & Astral Express Markazi
+            </div>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono bg-slate-900/80 text-slate-300 border border-slate-700/70">
+              <span>Server Reset:</span>
+              <span id="server-reset" class="text-emerald-300 font-bold">--:--:--</span>
+            </div>
+          </div>
+          <h1 class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight">
+            Genshin Impact & <span class="bg-gradient-to-r from-blue-400 via-indigo-300 to-purple-400 bg-clip-text text-transparent">Honkai: Star Rail</span> Hub
+          </h1>
+          <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+            Shaxsiy profilingiz, sokin fon musiqasi, yangi kirganlar uchun <strong>2,000 Primogem + 2,000 Stellar Jade</strong>, haqiqiy personaj va qurol rasmlari, meta buildlar va promo-kodlar barchasi bitta saytda.
+          </p>
+          <div class="flex flex-wrap gap-3 pt-2">
+            <button onclick="switchTab('gacha')" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white font-semibold text-sm shadow-lg shadow-purple-600/25 transition cursor-pointer">
+              ✦ Banner Ochish (Simulyator)
+            </button>
+            <button onclick="switchTab('builds')" class="px-5 py-2.5 rounded-xl glass hover:bg-white/10 text-slate-100 font-semibold text-sm transition cursor-pointer">
+              Buildlar & Tier List
+            </button>
+            <button onclick="switchTab('codes')" class="px-5 py-2.5 rounded-xl glass hover:bg-white/10 text-amber-300 border-amber-400/30 font-semibold text-sm transition cursor-pointer">
+              🎁 Promo-kodlar
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Banners -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="glass rounded-2xl p-6 border border-blue-500/25 flex flex-col justify-between gap-5">
+          <div class="flex items-start justify-between gap-4">
+            <div class="flex items-start gap-4">
+              <div class="flex -space-x-3 shrink-0">
+                <img src="https://enka.network/ui/UI_AvatarIcon_Neuvillette.png" alt="Neuvillette" class="w-14 h-14 rounded-2xl object-cover border-2 border-blue-400/50 bg-slate-900" onerror="this.style.display='none'" />
+                <img src="https://enka.network/ui/UI_AvatarIcon_Furina.png" alt="Furina" class="w-14 h-14 rounded-2xl object-cover border-2 border-cyan-300/50 bg-slate-900" onerror="this.style.display='none'" />
+              </div>
+              <div>
+                <span class="text-[11px] font-mono uppercase tracking-wider px-2.5 py-1 rounded-md bg-blue-500/15 text-blue-300 border border-blue-400/25">
+                  Genshin Impact • Event Wish
+                </span>
+                <h2 class="font-display text-xl sm:text-2xl font-bold text-white mt-2">Ballad in Goblets / Featured</h2>
+                <p class="text-xs text-slate-400 mt-1">5★ Rate-Up: Neuvillette & Furina</p>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-[11px] uppercase text-slate-400 font-mono">Tugashiga</div>
+              <div class="font-mono text-lg font-bold text-blue-300">12d 08:42:19</div>
+            </div>
+          </div>
+          <div class="flex items-center justify-between pt-3 border-t border-slate-800/80 text-xs text-slate-400">
+            <span>Soft Pity: <strong class="text-slate-200">74</strong> • Hard Pity: <strong class="text-amber-300">90</strong></span>
+            <button onclick="selectGameAndGo('genshin', 'gacha')" class="text-blue-400 hover:text-blue-300 font-semibold cursor-pointer">
+              Simulyatorda sinash →
+            </button>
+          </div>
+        </div>
+
+        <div class="glass rounded-2xl p-6 border border-purple-500/25 flex flex-col justify-between gap-5">
+          <div class="flex items-start justify-between gap-4">
+            <div class="flex items-start gap-4">
+              <div class="flex -space-x-3 shrink-0">
+                <img src="https://vizualabstract.github.io/StarRailStaticAPI/assets/icon/character/1308.png" alt="Acheron" class="w-14 h-14 rounded-2xl object-cover border-2 border-purple-400/50 bg-slate-900" onerror="this.style.display='none'" />
+                <img src="https://vizualabstract.github.io/StarRailStaticAPI/assets/icon/character/1304.png" alt="Aventurine" class="w-14 h-14 rounded-2xl object-cover border-2 border-amber-300/50 bg-slate-900" onerror="this.style.display='none'" />
+              </div>
+              <div>
+                <span class="text-[11px] font-mono uppercase tracking-wider px-2.5 py-1 rounded-md bg-purple-500/15 text-purple-300 border border-purple-400/25">
+                  Honkai: Star Rail • Character Warp
+                </span>
+                <h2 class="font-display text-xl sm:text-2xl font-bold text-white mt-2">Thorns of Scented Crown</h2>
+                <p class="text-xs text-slate-400 mt-1">5★ Rate-Up: Acheron & Aventurine</p>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-[11px] uppercase text-slate-400 font-mono">Tugashiga</div>
+              <div class="font-mono text-lg font-bold text-purple-300">09d 19:15:04</div>
+            </div>
+          </div>
+          <div class="flex items-center justify-between pt-3 border-t border-slate-800/80 text-xs text-slate-400">
+            <span>Soft Pity: <strong class="text-slate-200">74</strong> • Hard Pity: <strong class="text-purple-300">90</strong></span>
+            <button onclick="selectGameAndGo('hsr', 'gacha')" class="text-purple-400 hover:text-purple-300 font-semibold cursor-pointer">
+              Warp simulyatorida sinash →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Features Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div onclick="switchTab('builds')" class="glass glass-hover rounded-2xl p-5 cursor-pointer transition">
+          <img src="https://enka.network/ui/UI_AvatarIcon_Arlecchino.png" alt="Meta Buildlar" class="w-12 h-12 rounded-xl object-cover border border-amber-400/30 mb-3 bg-slate-900" onerror="this.style.display='none'" />
+          <h3 class="font-bold text-white text-base">Meta Buildlar & Tier List</h3>
+          <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+            SS, S va A darajadagi personajlar, haqiqiy qurol/Light Cone rasmlari, artifakt/Relic setlari va statlar.
+          </p>
+        </div>
+        <div onclick="switchTab('gacha')" class="glass glass-hover rounded-2xl p-5 cursor-pointer transition">
+          <img src="https://vizualabstract.github.io/StarRailStaticAPI/assets/icon/character/1310.png" alt="Wish Simulyatori" class="w-12 h-12 rounded-xl object-cover border border-purple-400/30 mb-3 bg-slate-900" onerror="this.style.display='none'" />
+          <h3 class="font-bold text-white text-base">Wish & Warp Simulyatori</h3>
+          <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+            2,000 Primogem va 2,000 Stellar Jade balansi, Pity hisoblagichi va haqiqiy personaj/qurol rasmlari.
+          </p>
+        </div>
+        <div onclick="switchTab('codes')" class="glass glass-hover rounded-2xl p-5 cursor-pointer transition">
+          <img src="https://enka.network/ui/UI_AvatarIcon_Paimon.png" alt="Promo-kodlar" class="w-12 h-12 rounded-xl object-cover border border-emerald-400/30 mb-3 bg-slate-900" onerror="this.style.display='none'" />
+          <h3 class="font-bold text-white text-base">Primogem & Stellar Jade Kodlar</h3>
+          <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+            Faol promo-kodlarni bir bosishda nusxalang va rasmiy sayt orqali mukofotlarni oling.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: BUILDS & TIER LIST ==================== -->
+    <section id="tab-builds" class="tab-panel hidden space-y-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-white">Personaj Buildlari & Tier List</h2>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">Kartochka ustiga bosib to‘liq build, qurol/Light Cone rasmi, statlar va jamoani ko‘ring.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex rounded-xl glass p-1">
+            <button onclick="setBuildGame('all')" data-bgame="all" class="bgame-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/15 text-white cursor-pointer">Barchasi</button>
+            <button onclick="setBuildGame('genshin')" data-bgame="genshin" class="bgame-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white cursor-pointer">Genshin</button>
+            <button onclick="setBuildGame('hsr')" data-bgame="hsr" class="bgame-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white cursor-pointer">HSR</button>
+          </div>
+          <select id="tier-filter" onchange="renderBuilds()" class="glass rounded-xl px-3 py-2 text-xs font-semibold text-slate-200 focus:outline-none focus:border-purple-400">
+            <option value="ALL">Barcha Tierlar</option>
+            <option value="SS">Tier SS (Meta Cho‘qqisi)</option>
+            <option value="S">Tier S (Juda Kuchli)</option>
+            <option value="A">Tier A (Ishonchli)</option>
+          </select>
+          <input id="build-search" oninput="renderBuilds()" type="text" placeholder="Personaj yoki qurol qidirish..." class="glass rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-purple-400 w-48 sm:w-56" />
+        </div>
+      </div>
+
+      <div id="builds-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- ==================== TAB 3: GACHA SIMULATOR ==================== -->
+    <section id="tab-gacha" class="tab-panel hidden space-y-6">
+      <!-- Top Currency Balance Banner (Always Visible in Wish/Warp) -->
+      <div class="glass rounded-2xl p-4 sm:p-5 border border-amber-400/25 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-3 sm:gap-5">
+          <div class="flex items-center gap-2.5 bg-blue-950/60 border border-blue-400/30 px-3.5 py-2 rounded-xl">
+            <span class="text-blue-300 text-base">✦</span>
+            <div>
+              <div class="text-[10px] font-mono uppercase text-blue-300/80">Primogem</div>
+              <div id="top-primo-balance" class="font-mono text-base sm:text-lg font-extrabold text-white">2,000</div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2.5 bg-purple-950/60 border border-purple-400/30 px-3.5 py-2 rounded-xl">
+            <span class="text-purple-300 text-base">❖</span>
+            <div>
+              <div class="text-[10px] font-mono uppercase text-purple-300/80">Stellar Jade</div>
+              <div id="top-jade-balance" class="font-mono text-base sm:text-lg font-extrabold text-white">2,000</div>
+            </div>
+          </div>
+        </div>
+
+        <button onclick="claimBonusCurrency()" class="px-4 py-2 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/35 text-amber-200 text-xs font-bold transition cursor-pointer self-start sm:self-auto">
+          +2,000 Primo & Jade olish
+        </button>
+      </div>
+
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-white">Wish & Warp Simulyatori</h2>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">Soft Pity (74+), Hard Pity (90) va 50/50 mexanikasi bilan haqiqiy personaj va qurol/LC rasmlari.</p>
+        </div>
+
+        <div class="inline-flex rounded-xl glass p-1 self-start">
+          <button onclick="setGachaGame('genshin')" id="gbtn-genshin" class="px-4 py-2 rounded-lg text-xs font-bold bg-blue-600 text-white transition cursor-pointer">
+            ✦ Genshin Wish
+          </button>
+          <button onclick="setGachaGame('hsr')" id="gbtn-hsr" class="px-4 py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition cursor-pointer">
+            ❖ HSR Warp
+          </button>
+        </div>
+      </div>
+
+      <!-- Pity & Stats Bar -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="glass rounded-2xl p-4">
+          <div class="text-[11px] font-mono uppercase text-slate-400">Joriy Pity (5★)</div>
+          <div class="flex items-baseline justify-between mt-1">
+            <span id="pity-count" class="text-2xl font-mono font-extrabold text-amber-300">0</span>
+            <span class="text-xs text-slate-400 font-mono">/ 90</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-800 rounded-full mt-2.5 overflow-hidden">
+            <div id="pity-bar" class="h-full bg-gradient-to-r from-blue-400 via-purple-400 to-amber-400 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="glass rounded-2xl p-4">
+          <div class="text-[11px] font-mono uppercase text-slate-400">Keyingi 5★ Holati</div>
+          <div id="guarantee-status" class="text-lg font-bold text-emerald-300 mt-1.5">50 / 50</div>
+          <div id="guarantee-sub" class="text-[11px] text-slate-400 mt-0.5">Banner personaji ehtimoli 50%</div>
+        </div>
+
+        <div class="glass rounded-2xl p-4">
+          <div class="text-[11px] font-mono uppercase text-slate-400">Jami Pullar</div>
+          <div id="total-pulls" class="text-2xl font-mono font-extrabold text-white mt-1">0</div>
+          <div id="currency-spent" class="text-[11px] text-slate-400 mt-0.5 font-mono">0 Primogem sarflandi</div>
+        </div>
+
+        <div class="glass rounded-2xl p-4">
+          <div class="text-[11px] font-mono uppercase text-slate-400">Tushgan 5★ Soni</div>
+          <div id="total-5star" class="text-2xl font-mono font-extrabold text-amber-400 mt-1">0</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">Omadingizni sinang!</div>
+        </div>
+      </div>
+
+      <!-- Pull Stage -->
+      <div class="glass rounded-3xl p-6 sm:p-8 border border-slate-700/60 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-4">
+          <div>
+            <span id="gacha-badge" class="text-[11px] font-mono uppercase px-2.5 py-1 rounded bg-blue-500/20 text-blue-300">Event Banner</span>
+            <h3 id="gacha-banner-title" class="font-display text-xl sm:text-2xl font-bold text-white mt-1.5">Neuvillette & Furina Banner</h3>
+          </div>
+          <button onclick="resetGacha()" class="text-xs font-semibold text-rose-400 hover:text-rose-300 px-3 py-1.5 rounded-lg bg-rose-500/10 border border-rose-500/20 self-start sm:self-auto cursor-pointer">
+            Statistikani tozalash
+          </button>
+        </div>
+
+        <!-- Pull Results Grid -->
+        <div id="pull-results" class="min-h-[200px] flex items-center justify-center">
+          <div class="text-center space-y-2 py-8">
+            <div class="text-4xl animate-float">✦</div>
+            <p class="text-sm text-slate-300 font-medium">1x yoki 10x tugmasini bosib banner oching</p>
+            <p class="text-xs text-slate-500">Boshlang‘ich 2,000 Primo va 2,000 Jade hisobingizga qo‘shilgan</p>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap items-center justify-center gap-4 pt-2">
+          <button onclick="doPull(1)" class="px-6 py-3 rounded-2xl glass hover:bg-white/10 border border-slate-600/60 text-white font-bold text-sm flex items-center gap-2 transition cursor-pointer">
+            <span>1x Ochish</span>
+            <span id="cost-1" class="text-xs font-mono px-2 py-0.5 rounded bg-blue-500/20 text-blue-300">160 Primo</span>
+          </button>
+          <button onclick="doPull(10)" class="px-8 py-3 rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-purple-600 hover:brightness-110 text-white font-extrabold text-sm flex items-center gap-2 shadow-lg shadow-amber-500/20 transition cursor-pointer">
+            <span>✦ 10x Ochish</span>
+            <span id="cost-10" class="text-xs font-mono px-2 py-0.5 rounded bg-black/30 text-amber-200">1600 Primo</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Obtained 5-Star History -->
+      <div class="glass rounded-2xl p-6 space-y-3">
+        <h3 class="font-bold text-sm uppercase tracking-wider text-amber-300">★ Tushgan 5★ Personajlar Tarixi</h3>
+        <div id="five-star-history" class="flex flex-wrap gap-2.5">
+          <span class="text-xs text-slate-500">Hali 5★ personaj tushmagan.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: PROMO CODES ==================== -->
+    <section id="tab-codes" class="tab-panel hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-white">Faol Promo-kodlar</h2>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">Kod ustiga bosing — avtomatik nusxalanadi. Rasmiy saytda faollashtiring.</p>
+        </div>
+        <div class="flex gap-2">
+          <a href="https://genshin.hoyoverse.com/en/gift" target="_blank" rel="noopener" class="px-4 py-2 rounded-xl bg-blue-600/20 hover:bg-blue-600/30 border border-blue-400/30 text-blue-300 text-xs font-semibold transition">
+            Genshin Redeem ↗
+          </a>
+          <a href="https://hsr.hoyoverse.com/gift" target="_blank" rel="noopener" class="px-4 py-2 rounded-xl bg-purple-600/20 hover:bg-purple-600/30 border border-purple-400/30 text-purple-300 text-xs font-semibold transition">
+            HSR Redeem ↗
+          </a>
+        </div>
+      </div>
+
+      <div id="codes-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+  </main>
+
+  <!-- Build Detail Modal -->
+  <div id="build-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm" onclick="closeModal(event)">
+    <div class="glass border border-slate-700 rounded-3xl max-w-xl w-full p-6 sm:p-7 space-y-5 relative max-h-[90vh] overflow-y-auto" onclick="event.stopPropagation()">
+      <button onclick="hideModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-slate-300 absolute top-5 right-5 cursor-pointer">✕</button>
+      <div id="modal-content" class="space-y-4"></div>
+    </div>
+  </div>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 mt-12 border-t border-slate-800/70 text-center text-xs text-slate-500">
+    HoYoVerse Hub UZ • Fan-made loyiha. Genshin Impact va Honkai: Star Rail — HoYoverse savdo belgilaridir.
+  </footer>
+
+  <script>
+    const GI_IMG = (iconName) => `https://enka.network/ui/${iconName}.png`;
+    const HSR_CHAR_IMG = (id) => `https://vizualabstract.github.io/StarRailStaticAPI/assets/icon/character/${id}.png`;
+    const HSR_LC_IMG = (id) => `https://vizualabstract.github.io/StarRailStaticAPI/assets/icon/light_cone/${id}.png`;
+
+    const INITIAL_PRIMOGEMS = 2000;
+    const INITIAL_JADE = 2000;
+
+    const CHARACTERS = [
+      {
+        id: 'neuvillette',
+        name: 'Neuvillette',
+        game: 'genshin',
+        image: GI_IMG('UI_AvatarIcon_Neuvillette'),
+        weaponImage: GI_IMG('UI_EquipIcon_Catalyst_Ludex'),
+        element: 'Hydro',
+        role: 'Main DPS',
+        tier: 'SS',
+        rarity: 5,
+        accent: 'from-sky-500/25 to-blue-600/10 border-sky-400/30 text-sky-300',
+        weapon: 'Tome of the Eternal Flow (yoki Prototype Amber)',
+        artifacts: 'Marechaussee Hunter (4pc)',
+        stats: 'HP: 38,000+ (Hydro Resonance bilan) • CRIT Rate: 50–64% • CRIT DMG: 220%+',
+        team: 'Neuvillette + Furina + Kazuha + Xilonen / Zhongli',
+        tip: 'Charged Attack (Equitable Judgment) vaqtida to‘xtamaslik uchun C1 yoki qalqon/interrupt resistance foydali.'
+      },
+      {
+        id: 'furina',
+        name: 'Furina',
+        game: 'genshin',
+        image: GI_IMG('UI_AvatarIcon_Furina'),
+        weaponImage: GI_IMG('UI_EquipIcon_Sword_Regalia'),
+        element: 'Hydro',
+        role: 'Sub-DPS / Buffer',
+        tier: 'SS',
+        rarity: 5,
+        accent: 'from-cyan-500/25 to-indigo-600/10 border-cyan-400/30 text-cyan-300',
+        weapon: 'Splendor of Tranquil Waters (yoki Favonius Sword / Fleuve Cendre Ferryman)',
+        artifacts: 'Golden Troupe (4pc)',
+        stats: 'HP: 35,000–40,000 • ER: 140–180% • CRIT Rate / DMG: 1:2',
+        team: 'Ko‘plab DPS jamoalar + Jamoaviy Healer (Jean, Baizhu, Xianyun, Xilonen)',
+        tip: 'Fanfare stacklarini tez to‘plash uchun jamoani davolovchi (healer) bilan ishlating.'
+      },
+      {
+        id: 'arlecchino',
+        name: 'Arlecchino',
+        game: 'genshin',
+        image: GI_IMG('UI_AvatarIcon_Arlecchino'),
+        weaponImage: GI_IMG('UI_EquipIcon_Pole_Bloodmoon'),
+        element: 'Pyro',
+        role: 'Main DPS',
+        tier: 'S',
+        rarity: 5,
+        accent: 'from-rose-500/25 to-red-700/10 border-rose-400/30 text-rose-300',
+        weapon: 'Crimson Moon’s Semblance (yoki Staff of Homa / Deathmatch)',
+        artifacts: 'Fragment of Harmonic Whimsy (4pc)',
+        stats: 'ATK: 2,200+ • CRIT Rate: 75–85% • CRIT DMG: 190%+',
+        team: 'Arlecchino + Bennett + Yelan / Xingqiu + Kazuha / Zhongli',
+        tip: 'Jangda faqat Arlecchinoning o‘zi davolanadi — boshqa healerlar uning skillini davolamaydi.'
+      },
+      {
+        id: 'acheron',
+        name: 'Acheron',
+        game: 'hsr',
+        image: HSR_CHAR_IMG('1308'),
+        weaponImage: HSR_LC_IMG('23024'),
+        element: 'Lightning • Nihility',
+        role: 'Main DPS',
+        tier: 'S',
+        rarity: 5,
+        accent: 'from-purple-500/25 to-fuchsia-700/10 border-purple-400/30 text-purple-300',
+        weapon: 'Along the Passing Shore (Signature LC)',
+        artifacts: 'Pioneer Diver of Dead Waters (4pc) + Izumo Gensei (2pc)',
+        stats: 'ATK: 3,200+ • CRIT Rate: 70%+ (jangda) • CRIT DMG: 180%+',
+        team: 'Acheron + Jiaoqiu / Pela + Silver Wolf / Aventurine + Sustain',
+        tip: 'E0 holatda jamoaga 2 ta Nihility personaj qo‘shish uning zararini sezilarli oshiradi.'
+      },
+      {
+        id: 'firefly',
+        name: 'Firefly',
+        game: 'hsr',
+        image: HSR_CHAR_IMG('1310'),
+        weaponImage: HSR_LC_IMG('23025'),
+        element: 'Fire • Destruction',
+        role: 'Break DPS',
+        tier: 'SS',
+        rarity: 5,
+        accent: 'from-emerald-500/25 to-teal-700/10 border-emerald-400/30 text-emerald-300',
+        weapon: 'Whereabouts Should Dreams Rest (yoki On the Fall of an Aeon)',
+        artifacts: 'Iron Cavalry Against the Scourge (4pc) + Forge of the Kalpagni Lantern (2pc)',
+        stats: 'Break Effect: 250–360%+ • SPD: 150–165+ (Complete Combustion da 210+)',
+        team: 'Firefly + Ruan Mei + Harmony Trailblazer + Gallagher / Lingsha',
+        tip: 'Crit statlardan ko‘ra Break Effect va Speed birinchi o‘rinda turadi.'
+      },
+      {
+        id: 'aventurine',
+        name: 'Aventurine',
+        game: 'hsr',
+        image: HSR_CHAR_IMG('1304'),
+        weaponImage: HSR_LC_IMG('23023'),
+        element: 'Imaginary • Preservation',
+        role: 'Shielder / Sub-DPS',
+        tier: 'SS',
+        rarity: 5,
+        accent: 'from-amber-500/25 to-yellow-700/10 border-amber-400/30 text-amber-300',
+        weapon: 'Inherently Unjust Destiny (yoki Trend of the Universal Market / Day One)',
+        artifacts: 'Knight of Purity Palace (4pc) / Pioneer + Broken Keel / Duran',
+        stats: 'DEF: 4,000+ • SPD: 134+ • CRIT DMG: 130%+',
+        team: 'Follow-up (Feixiao/Topaz/Ratio), Acheron yoki har qanday jamoa',
+        tip: 'DEF 4000 ga yetganda qalqoni ham mustahkam bo‘ladi, ham o‘ziga qo‘shimcha CRIT Rate oladi.'
+      }
+    ];
+
+    const BANNERS = {
+      genshin: {
+        title: 'Neuvillette & Furina Event Wish',
+        badge: 'Genshin Impact • 50/50 + Soft Pity 74',
+        currency: 'Primogem',
+        cost1: 160,
+        cost10: 1600,
+        featured5: [
+          { name: 'Neuvillette', img: GI_IMG('UI_AvatarIcon_Neuvillette') },
+          { name: 'Furina', img: GI_IMG('UI_AvatarIcon_Furina') }
+        ],
+        standard5: [
+          { name: 'Diluc', img: GI_IMG('UI_AvatarIcon_Diluc') },
+          { name: 'Jean', img: GI_IMG('UI_AvatarIcon_Qin') },
+          { name: 'Mona', img: GI_IMG('UI_AvatarIcon_Mona') },
+          { name: 'Keqing', img: GI_IMG('UI_AvatarIcon_Keqing') },
+          { name: 'Tighnari', img: GI_IMG('UI_AvatarIcon_Tighnari') },
+          { name: 'Dehya', img: GI_IMG('UI_AvatarIcon_Dehya') }
+        ],
+        fourStars: [
+          { name: 'Fischl', img: GI_IMG('UI_AvatarIcon_Fischl') },
+          { name: 'Bennett', img: GI_IMG('UI_AvatarIcon_Bennett') },
+          { name: 'Xingqiu', img: GI_IMG('UI_AvatarIcon_Xingqiu') },
+          { name: 'Xiangling', img: GI_IMG('UI_AvatarIcon_Xiangling') },
+          { name: 'Kuki Shinobu', img: GI_IMG('UI_AvatarIcon_Shinobu') },
+          { name: 'Sucrose', img: GI_IMG('UI_AvatarIcon_Sucrose') }
+        ],
+        threeStars: [
+          { name: 'Debate Club', img: GI_IMG('UI_EquipIcon_Claymore_Siegfried') },
+          { name: 'Thrilling Tales', img: GI_IMG('UI_EquipIcon_Catalyst_Pulpfic') },
+          { name: 'Harbinger of Dawn', img: GI_IMG('UI_EquipIcon_Sword_Dawn') },
+          { name: 'Black Tassel', img: GI_IMG('UI_EquipIcon_Pole_Ruby') }
+        ]
+      },
+      hsr: {
+        title: 'Acheron & Aventurine Character Warp',
+        badge: 'Honkai: Star Rail • 50/50 + Soft Pity 74',
+        currency: 'Stellar Jade',
+        cost1: 160,
+        cost10: 1600,
+        featured5: [
+          { name: 'Acheron', img: HSR_CHAR_IMG('1308') },
+          { name: 'Aventurine', img: HSR_CHAR_IMG('1304') }
+        ],
+        standard5: [
+          { name: 'Welt', img: HSR_CHAR_IMG('1004') },
+          { name: 'Himeko', img: HSR_CHAR_IMG('1003') },
+          { name: 'Bronya', img: HSR_CHAR_IMG('1101') },
+          { name: 'Gepard', img: HSR_CHAR_IMG('1104') },
+          { name: 'Clara', img: HSR_CHAR_IMG('1107') },
+          { name: 'Yanqing', img: HSR_CHAR_IMG('1209') }
+        ],
+        fourStars: [
+          { name: 'Pela', img: HSR_CHAR_IMG('1106') },
+          { name: 'Gallagher', img: HSR_CHAR_IMG('1301') },
+          { name: 'Tingyun', img: HSR_CHAR_IMG('1202') },
+          { name: 'Hanya', img: HSR_CHAR_IMG('1215') },
+          { name: 'Qingque', img: HSR_CHAR_IMG('1201') },
+          { name: 'Lynx', img: HSR_CHAR_IMG('1112') }
+        ],
+        threeStars: [
+          { name: 'Darting Arrow', img: HSR_LC_IMG('20001') },
+          { name: 'Shattered Home', img: HSR_LC_IMG('20000') },
+          { name: 'Meshing Cogs', img: HSR_LC_IMG('20003') },
+          { name: 'Chorus', img: HSR_LC_IMG('20004') }
+        ]
+      }
+    };
+
+    const PROMO_CODES = [
+      { game: 'genshin', code: 'GENSHINGIFT', reward: '50 Primogem + 3 Hero’s Wit (Doimiy kod)', status: 'Faol' },
+      { game: 'genshin', code: 'AEXK6SWPK86B', reward: '10,000 Mora + Adventurer’s Experience', status: 'Tekshiring' },
+      { game: 'hsr', code: 'STARRAILGIFT', reward: '50 Stellar Jade + Credits + Traveler’s Guide', status: 'Faol' },
+      { game: 'hsr', code: 'HSRNEWYEAR2026', reward: 'Stellar Jade & Upgrade Materials', status: 'Event kodi' }
+    ];
+
+    function createFreshPlayerState() {
+      return {
+        primogems: INITIAL_PRIMOGEMS,
+        jade: INITIAL_JADE,
+        gacha: {
+          genshin: { pity: 0, guaranteed: false, pulls: 0, fiveStars: [] },
+          hsr: { pity: 0, guaranteed: false, pulls: 0, fiveStars: [] }
+        }
+      };
+    }
+
+    let state = {
+      user: null,
+      authMode: 'login',
+      tab: 'home',
+      buildGame: 'all',
+      gachaGame: 'genshin',
+      player: createFreshPlayerState()
+    };
+
+    // ==================== LOCAL AUTH & STORAGE ====================
+    function loadAccounts() {
+      try {
+        return JSON.parse(localStorage.getItem('hoyoverse_uz_accounts_v1') || '{}');
+      } catch {
+        return {};
+      }
+    }
+
+    function saveAccounts(accounts) {
+      localStorage.setItem('hoyoverse_uz_accounts_v1', JSON.stringify(accounts));
+    }
+
+    function persistCurrentPlayer() {
+      if (!state.user) return;
+      const accounts = loadAccounts();
+      if (accounts[state.user]) {
+        accounts[state.user].player = state.player;
+        saveAccounts(accounts);
+      }
+    }
+
+    function setAuthMode(mode) {
+      state.authMode = mode;
+      const isLogin = mode === 'login';
+      document.getElementById('mode-login').className = isLogin
+        ? 'py-2 rounded-lg text-xs font-bold bg-white/15 text-white transition cursor-pointer'
+        : 'py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition cursor-pointer';
+      document.getElementById('mode-register').className = !isLogin
+        ? 'py-2 rounded-lg text-xs font-bold bg-white/15 text-white transition cursor-pointer'
+        : 'py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition cursor-pointer';
+      document.getElementById('auth-submit-btn').textContent = isLogin
+        ? 'Kirish va 2,000 Primo + 2,000 Jade olish'
+        : 'Profil yaratish va 2,000 Primo + 2,000 Jade olish';
+      document.getElementById('auth-error').classList.add('hidden');
+    }
+
+    function handleAuthSubmit(e) {
+      e.preventDefault();
+      const nameInput = document.getElementById('auth-name').value.trim();
+      const passInput = document.getElementById('auth-password').value;
+      const errEl = document.getElementById('auth-error');
+
+      if (!nameInput || !passInput) return;
+
+      const accounts = loadAccounts();
+      const key = nameInput.toLowerCase();
+
+      if (state.authMode === 'login') {
+        if (accounts[key]) {
+          if (accounts[key].password !== passInput) {
+            errEl.textContent = 'Parol noto‘g‘ri kiritildi.';
+            errEl.classList.remove('hidden');
+            return;
+          }
+          state.user = key;
+          state.player = accounts[key].player || createFreshPlayerState();
+          showToast(`Xush kelibsiz, ${accounts[key].displayName}!`);
+        } else {
+          // Qulaylik uchun mavjud bo'lmagan ism+parol bilan ham darhol kirish va 2000+2000 sovg'a berish
+          accounts[key] = {
+            displayName: nameInput,
+            password: passInput,
+            player: createFreshPlayerState()
+          };
+          saveAccounts(accounts);
+          state.user = key;
+          state.player = accounts[key].player;
+          showToast(`Yangi profil ochildi! +2,000 Primo va +2,000 Jade berildi`);
+        }
+      } else {
+        if (accounts[key]) {
+          errEl.textContent = 'Bu ism allaqachon ro‘yxatdan o‘tgan. "Kirish" bo‘limidan kiring.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        accounts[key] = {
+          displayName: nameInput,
+          password: passInput,
+          player: createFreshPlayerState()
+        };
+        saveAccounts(accounts);
+        state.user = key;
+        state.player = accounts[key].player;
+        showToast(`Profil yaratildi! +2,000 Primo va +2,000 Jade berildi`);
+      }
+
+      localStorage.setItem('hoyoverse_uz_active_user_v1', state.user);
+      errEl.classList.add('hidden');
+      unlockAppUI();
+    }
+
+    function unlockAppUI() {
+      const accounts = loadAccounts();
+      const displayName = accounts[state.user]?.displayName || state.user;
+      document.getElementById('auth-screen').classList.add('hidden');
+      document.getElementById('current-user-name').textContent = displayName;
+      renderGachaUI();
+    }
+
+    function logoutUser() {
+      persistCurrentPlayer();
+      state.user = null;
+      localStorage.removeItem('hoyoverse_uz_active_user_v1');
+      document.getElementById('auth-screen').classList.remove('hidden');
+      document.getElementById('auth-password').value = '';
+    }
+
+    // ==================== SOOTHING AMBIENT AUDIO (WEB AUDIO API) ====================
+    let audioCtx = null;
+    let ambientInterval = null;
+    let musicPlaying = false;
+
+    function playAmbientChord() {
+      if (!audioCtx || !musicPlaying) return;
+      const now = audioCtx.currentTime;
+      // Sokin pentatonik / lyrik akkord notalari (C4, E4, G4, B4, D5)
+      const notes = [261.63, 329.63, 392.00, 493.88, 587.33];
+      const baseNote = notes[Math.floor(Math.random() * notes.length)];
+      const fifthNote = baseNote * 1.5;
+
+      [baseNote, fifthNote].forEach((freq, idx) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = idx === 0 ? 'sine' : 'triangle';
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(idx === 0 ? 0.035 : 0.015, now + 0.9);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 4.4);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 4.5);
+      });
+    }
+
+    function toggleAmbientMusic() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+
+      musicPlaying = !musicPlaying;
+      const iconEl = document.getElementById('music-icon');
+      const labelEl = document.getElementById('music-label');
+
+      if (musicPlaying) {
+        iconEl.textContent = '🎶';
+        labelEl.textContent = 'Musiqa: Yoniq';
+        playAmbientChord();
+        ambientInterval = setInterval(playAmbientChord, 3400);
+        showToast('Sokin fon musiqasi yoqildi');
+      } else {
+        iconEl.textContent = '🎵';
+        labelEl.textContent = 'Musiqa: O‘chiq';
+        clearInterval(ambientInterval);
+        ambientInterval = null;
+        showToast('Fon musiqasi o‘chirildi');
+      }
+    }
+
+    // ==================== NAVIGATION ====================
+    function switchTab(tabName) {
+      state.tab = tabName;
+      document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.classList.toggle('bg-white/10', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('text-slate-400', !active);
+      });
+
+      if (tabName === 'builds') renderBuilds();
+      if (tabName === 'gacha') renderGachaUI();
+      if (tabName === 'codes') renderCodes();
+    }
+
+    function selectGameAndGo(game, tabName) {
+      state.gachaGame = game;
+      switchTab(tabName);
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = message;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+      clearTimeout(window.toastTimer);
+      window.toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+        toast.classList.remove('translate-y-0', 'opacity-100');
+      }, 2500);
+    }
+
+    function updateTimers() {
+      const now = new Date();
+      const nextReset = new Date(now);
+      nextReset.setHours(4, 0, 0, 0);
+      if (now >= nextReset) nextReset.setDate(nextReset.getDate() + 1);
+      const diff = Math.max(0, nextReset - now);
+      const hh = String(Math.floor(diff / 3600000)).padStart(2, '0');
+      const mm = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+      const ss = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+      const el = document.getElementById('server-reset');
+      if (el) el.textContent = `${hh}:${mm}:${ss}`;
+    }
+
+    // ==================== BUILDS & TIER LIST ====================
+    function setBuildGame(game) {
+      state.buildGame = game;
+      document.querySelectorAll('.bgame-btn').forEach(btn => {
+        const active = btn.dataset.bgame === game;
+        btn.classList.toggle('bg-white/15', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('text-slate-400', !active);
+      });
+      renderBuilds();
+    }
+
+    function renderBuilds() {
+      const tierVal = document.getElementById('tier-filter').value;
+      const searchVal = document.getElementById('build-search').value.trim().toLowerCase();
+      const grid = document.getElementById('builds-grid');
+
+      const filtered = CHARACTERS.filter(c => {
+        const matchGame = state.buildGame === 'all' || c.game === state.buildGame;
+        const matchTier = tierVal === 'ALL' || c.tier === tierVal;
+        const matchSearch = !searchVal ||
+          c.name.toLowerCase().includes(searchVal) ||
+          c.element.toLowerCase().includes(searchVal) ||
+          c.role.toLowerCase().includes(searchVal) ||
+          c.weapon.toLowerCase().includes(searchVal);
+        return matchGame && matchTier && matchSearch;
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="col-span-full glass rounded-2xl p-8 text-center text-slate-400 text-sm">Mos keluvchi personaj topilmadi.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(c => `
+        <div onclick="openBuildModal('${c.id}')" class="glass glass-hover rounded-2xl p-5 cursor-pointer transition flex flex-col justify-between gap-4">
+          <div class="space-y-3">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-3.5">
+                <img src="${c.image}" alt="${c.name}" class="w-16 h-16 rounded-2xl object-cover border border-amber-400/35 bg-slate-900 shrink-0" onerror="this.style.display='none'" />
+                <div>
+                  <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded border ${c.accent}">
+                    ${c.game === 'genshin' ? 'Genshin Impact' : 'Honkai: Star Rail'} • ${c.element}
+                  </span>
+                  <h3 class="font-display text-xl font-bold text-white mt-1.5">${c.name}</h3>
+                  <p class="text-xs text-slate-400">${c.role}</p>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-xl font-mono font-extrabold text-xs shrink-0 ${
+                c.tier === 'SS' ? 'bg-amber-400/20 text-amber-300 border border-amber-400/40' :
+                c.tier === 'S' ? 'bg-purple-400/20 text-purple-300 border border-purple-400/40' :
+                'bg-blue-400/20 text-blue-300 border border-blue-400/40'
+              }">
+                TIER ${c.tier}
+              </span>
+            </div>
+
+            <div class="flex items-center gap-3 text-xs border-t border-slate-800/80 pt-3">
+              <img src="${c.weaponImage}" alt="${c.weapon}" class="w-10 h-10 rounded-xl object-contain p-1 bg-slate-900/90 border border-slate-700/70 shrink-0" onerror="this.style.display='none'" />
+              <div class="space-y-1 min-w-0">
+                <div class="text-slate-200 font-medium truncate"><span class="text-slate-500">Qurol / LC:</span> ${c.weapon}</div>
+                <div class="text-slate-400 truncate"><span class="text-slate-500">Set:</span> ${c.artifacts}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="text-xs font-semibold text-purple-300 flex items-center justify-between pt-1">
+            <span>To‘liq build va jamoa</span>
+            <span>→</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openBuildModal(id) {
+      const c = CHARACTERS.find(item => item.id === id);
+      if (!c) return;
+      document.getElementById('modal-content').innerHTML = `
+        <div class="flex items-center gap-4">
+          <img src="${c.image}" alt="${c.name}" class="w-20 h-20 rounded-2xl object-cover border-2 border-amber-400/40 bg-slate-900 shrink-0" onerror="this.style.display='none'" />
+          <div>
+            <span class="text-xs font-mono uppercase px-2.5 py-1 rounded border ${c.accent}">
+              ${c.game === 'genshin' ? 'Genshin Impact' : 'Honkai: Star Rail'} • Tier ${c.tier}
+            </span>
+            <h3 class="font-display text-2xl font-bold text-white mt-2">${c.name}</h3>
+            <p class="text-xs text-slate-400">${c.element} — ${c.role}</p>
+          </div>
+        </div>
+        <div class="space-y-3 text-xs sm:text-sm border-t border-slate-800 pt-4">
+          <div class="glass rounded-xl p-3.5 flex items-center gap-3.5">
+            <img src="${c.weaponImage}" alt="${c.weapon}" class="w-12 h-12 rounded-xl object-contain p-1 bg-slate-900/90 border border-slate-700/70 shrink-0" onerror="this.style.display='none'" />
+            <div>
+              <div class="text-[11px] uppercase font-mono text-slate-400 mb-0.5">Eng yaxshi Qurol / Light Cone</div>
+              <div class="text-white font-semibold">${c.weapon}</div>
+            </div>
+          </div>
+          <div class="glass rounded-xl p-3.5">
+            <div class="text-[11px] uppercase font-mono text-slate-400 mb-1">Tavsiya etilgan Set</div>
+            <div class="text-white font-semibold">${c.artifacts}</div>
+          </div>
+          <div class="glass rounded-xl p-3.5">
+            <div class="text-[11px] uppercase font-mono text-slate-400 mb-1">Maqsadli Statlar</div>
+            <div class="text-amber-200 font-mono text-xs">${c.stats}</div>
+          </div>
+          <div class="glass rounded-xl p-3.5">
+            <div class="text-[11px] uppercase font-mono text-slate-400 mb-1">Meta Jamoa</div>
+            <div class="text-slate-200">${c.team}</div>
+          </div>
+          <p class="text-xs text-slate-400 italic">💡 Maslahat: ${c.tip}</p>
+        </div>
+      `;
+      const modal = document.getElementById('build-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function hideModal() {
+      const modal = document.getElementById('build-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function closeModal(e) {
+      if (e.target.id === 'build-modal') hideModal();
+    }
+
+    // ==================== GACHA SIMULATOR ====================
+    function setGachaGame(game) {
+      state.gachaGame = game;
+      const isGI = game === 'genshin';
+      document.getElementById('gbtn-genshin').className = isGI
+        ? 'px-4 py-2 rounded-lg text-xs font-bold bg-blue-600 text-white transition cursor-pointer'
+        : 'px-4 py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition cursor-pointer';
+      document.getElementById('gbtn-hsr').className = !isGI
+        ? 'px-4 py-2 rounded-lg text-xs font-bold bg-purple-600 text-white transition cursor-pointer'
+        : 'px-4 py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition cursor-pointer';
+      renderGachaUI();
+    }
+
+    function get5StarChance(pity) {
+      if (pity >= 89) return 1.0;
+      if (pity >= 73) {
+        return Math.min(1.0, 0.006 + (pity - 72) * 0.06);
+      }
+      return 0.006;
+    }
+
+    function pickRandom(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function claimBonusCurrency() {
+      state.player.primogems += 2000;
+      state.player.jade += 2000;
+      persistCurrentPlayer();
+      renderGachaUI();
+      showToast('+2,000 Primogem va +2,000 Stellar Jade qo‘shildi!');
+    }
+
+    function rollSingle(game) {
+      const banner = BANNERS[game];
+      const g = state.player.gacha[game];
+      g.pity += 1;
+      g.pulls += 1;
+
+      const chance5 = get5StarChance(g.pity);
+      const r = Math.random();
+
+      if (r < chance5) {
+        let charObj;
+        let isFeatured = false;
+        if (g.guaranteed || Math.random() < 0.5) {
+          charObj = pickRandom(banner.featured5);
+          g.guaranteed = false;
+          isFeatured = true;
+        } else {
+          charObj = pickRandom(banner.standard5);
+          g.guaranteed = true;
+        }
+        const pityUsed = g.pity;
+        g.pity = 0;
+        g.fiveStars.unshift({ name: charObj.name, img: charObj.img, pity: pityUsed, featured: isFeatured });
+        return { name: charObj.name, img: charObj.img, rarity: 5, featured: isFeatured, pity: pityUsed };
+      }
+
+      if (Math.random() < 0.051) {
+        const char4 = pickRandom(banner.fourStars);
+        return { name: char4.name, img: char4.img, rarity: 4, featured: false };
+      }
+
+      const item3 = pickRandom(banner.threeStars);
+      return { name: item3.name, img: item3.img, rarity: 3, featured: false };
+    }
+
+    function doPull(count) {
+      const game = state.gachaGame;
+      const cost = count === 1 ? 160 : 1600;
+      const isGI = game === 'genshin';
+      const currentBal = isGI ? state.player.primogems : state.player.jade;
+
+      if (currentBal < cost) {
+        showToast(isGI ? 'Primogem yetarli emas! "+2,000 Primo & Jade olish" tugmasini bosing.' : 'Stellar Jade yetarli emas! "+2,000 Primo & Jade olish" tugmasini bosing.');
+        return;
+      }
+
+      if (isGI) {
+        state.player.primogems -= cost;
+      } else {
+        state.player.jade -= cost;
+      }
+
+      const items = [];
+      for (let i = 0; i < count; i++) {
+        items.push(rollSingle(game));
+      }
+
+      persistCurrentPlayer();
+
+      const container = document.getElementById('pull-results');
+      if (count === 1) {
+        const it = items[0];
+        container.innerHTML = `
+          <div class="w-full max-w-xs rounded-2xl p-5 border text-center space-y-2.5 rarity-${it.rarity}">
+            <img src="${it.img}" alt="${it.name}" class="w-20 h-20 rounded-2xl object-contain mx-auto bg-slate-950/60 p-1.5 border border-white/10" onerror="this.style.display='none'" />
+            <div class="text-xs font-mono uppercase tracking-wider ${it.rarity === 5 ? 'text-amber-300' : it.rarity === 4 ? 'text-purple-300' : 'text-blue-300'}">
+              ${'★'.repeat(it.rarity)}
+            </div>
+            <div class="font-display text-xl font-bold text-white">${it.name}</div>
+            ${it.rarity === 5 ? `<div class="text-[11px] font-semibold ${it.featured ? 'text-emerald-300' : 'text-rose-300'}">${it.featured ? 'Rate-Up (Won 50/50)' : 'Standard (Next Guaranteed)'} • Pity ${it.pity}</div>` : `<div class="text-[11px] text-slate-400">Obtained</div>`}
+          </div>
+        `;
+      } else {
+        container.innerHTML = `
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 w-full">
+            ${items.map(it => `
+              <div class="rounded-xl p-3 border text-center flex flex-col items-center justify-between gap-1.5 rarity-${it.rarity}">
+                <img src="${it.img}" alt="${it.name}" class="w-12 h-12 rounded-xl object-contain bg-slate-950/60 p-1 border border-white/10" onerror="this.style.display='none'" />
+                <div class="text-[11px] font-mono ${it.rarity === 5 ? 'text-amber-300 font-bold' : it.rarity === 4 ? 'text-purple-300' : 'text-blue-300'}">
+                  ${'★'.repeat(it.rarity)}
+                </div>
+                <div class="font-bold text-xs text-white leading-snug">${it.name}</div>
+                <div class="text-[10px] text-slate-300/80">
+                  ${it.rarity === 5 ? (it.featured ? '✦ Banner 5★' : '50/50 Lost') : it.rarity === 4 ? '4★ Item' : '3★'}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      renderGachaUI();
+    }
+
+    function resetGacha() {
+      const game = state.gachaGame;
+      state.player.gacha[game] = { pity: 0, guaranteed: false, pulls: 0, fiveStars: [] };
+      state.player.primogems = INITIAL_PRIMOGEMS;
+      state.player.jade = INITIAL_JADE;
+      persistCurrentPlayer();
+      document.getElementById('pull-results').innerHTML = `
+        <div class="text-center space-y-2 py-8">
+          <div class="text-4xl animate-float">✦</div>
+          <p class="text-sm text-slate-300 font-medium">Statistika tozalandi, balans 2,000 Primo & 2,000 Jade ga tiklandi.</p>
+        </div>
+      `;
+      renderGachaUI();
+      showToast('Statistika va balans yangilandi');
+    }
+
+    function renderGachaUI() {
+      const game = state.gachaGame;
+      const banner = BANNERS[game];
+      const g = state.player.gacha[game];
+
+      document.getElementById('top-primo-balance').textContent = state.player.primogems.toLocaleString();
+      document.getElementById('top-jade-balance').textContent = state.player.jade.toLocaleString();
+
+      document.getElementById('gacha-badge').textContent = banner.badge;
+      document.getElementById('gacha-banner-title').textContent = banner.title;
+      document.getElementById('pity-count').textContent = g.pity;
+      document.getElementById('pity-bar').style.width = `${Math.min(100, (g.pity / 90) * 100)}%`;
+
+      const gEl = document.getElementById('guarantee-status');
+      const gSub = document.getElementById('guarantee-sub');
+      if (g.guaranteed) {
+        gEl.textContent = '100% KAFOLAT';
+        gEl.className = 'text-lg font-bold text-amber-300 mt-1.5';
+        gSub.textContent = 'Keyingi 5★ albatta banner personaji!';
+      } else {
+        gEl.textContent = '50 / 50';
+        gEl.className = 'text-lg font-bold text-emerald-300 mt-1.5';
+        gSub.textContent = '50% ehtimol bilan banner personaji';
+      }
+
+      document.getElementById('total-pulls').textContent = g.pulls;
+      document.getElementById('currency-spent').textContent = `${(g.pulls * banner.cost1).toLocaleString()} ${banner.currency} sarflandi`;
+      document.getElementById('total-5star').textContent = g.fiveStars.length;
+
+      const shortCurr = game === 'genshin' ? 'Primo' : 'Jade';
+      document.getElementById('cost-1').textContent = `160 ${shortCurr}`;
+      document.getElementById('cost-10').textContent = `1600 ${shortCurr}`;
+
+      const histEl = document.getElementById('five-star-history');
+      if (!g.fiveStars.length) {
+        histEl.innerHTML = `<span class="text-xs text-slate-500">Hali 5★ personaj tushmagan.</span>`;
+      } else {
+        histEl.innerHTML = g.fiveStars.map(item => `
+          <div class="px-3 py-1.5 rounded-xl text-xs font-semibold border flex items-center gap-2 ${item.featured ? 'bg-amber-400/15 border-amber-400/40 text-amber-200' : 'bg-slate-800/90 border-slate-700 text-slate-300'}">
+            <img src="${item.img}" alt="${item.name}" class="w-6 h-6 rounded-lg object-cover bg-slate-900" onerror="this.style.display='none'" />
+            <span>★ ${item.name}</span>
+            <span class="font-mono text-[11px] opacity-75">(Pity ${item.pity})</span>
+          </div>
+        `).join('');
+      }
+    }
+
+    // ==================== PROMO CODES ====================
+    function renderCodes() {
+      const grid = document.getElementById('codes-grid');
+      grid.innerHTML = PROMO_CODES.map(item => `
+        <div class="glass rounded-2xl p-5 flex items-center justify-between gap-4 border ${item.game === 'genshin' ? 'border-blue-500/20' : 'border-purple-500/20'}">
+          <div class="space-y-1.5">
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded ${item.game === 'genshin' ? 'bg-blue-500/20 text-blue-300' : 'bg-purple-500/20 text-purple-300'}">
+                ${item.game === 'genshin' ? 'Genshin Impact' : 'Honkai: Star Rail'}
+              </span>
+              <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300">${item.status}</span>
+            </div>
+            <div class="font-mono text-base sm:text-lg font-extrabold text-white tracking-wider">${item.code}</div>
+            <p class="text-xs text-slate-400">${item.reward}</p>
+          </div>
+          <button onclick="copyCode('${item.code}')" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold shrink-0 transition cursor-pointer">
+            Nusxalash
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function copyCode(code) {
+      navigator.clipboard?.writeText(code).catch(() => {});
+      showToast(`Kod nusxalandi: ${code}`);
+    }
+
+    // ==================== INIT ====================
+    updateTimers();
+    setInterval(updateTimers, 1000);
+    renderBuilds();
+    renderCodes();
+
+    const savedUser = localStorage.getItem('hoyoverse_uz_active_user_v1');
+    const accounts = loadAccounts();
+    if (savedUser && accounts[savedUser]) {
+      state.user = savedUser;
+      state.player = accounts[savedUser].player || createFreshPlayerState();
+      unlockAppUI();
+    } else {
+      renderGachaUI();
+    }
+  </script>
+</body>
+</html>
