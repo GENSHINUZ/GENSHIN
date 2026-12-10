@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HoYoVerse Hub UZ — Online, Statuslar, Leaderboard, Buildlar & Wish</title>
+<style>
+  :root {
+    --bg: #0b0e17;
+    --card: rgba(20, 25, 40, 0.85);
+    --border: rgba(255, 255, 255, 0.1);
+    --gold: #f5c542;
+    --purple: #b86bff;
+    --blue: #4da6ff;
+    --text: #f0f4f8;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+  body { background: radial-gradient(circle at top, #161d33, var(--bg)); color: var(--text); min-height: 100vh; padding-bottom: 80px; }
+  header { background: rgba(11, 14, 23, 0.9); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 14px 24px; position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+  .logo { font-size: 20px; font-weight: 800; color: var(--gold); letter-spacing: 0.5px; }
+  nav { display: flex; gap: 14px; flex-wrap: wrap; }
+  nav a { color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 600; transition: 0.2s; }
+  nav a:hover { color: var(--gold); }
+  .wallet { display: flex; gap: 12px; align-items: center; font-size: 13px; font-weight: 700; }
+  .pill { background: rgba(255,255,255,0.08); padding: 6px 12px; border-radius: 20px; border: 1px solid var(--border); }
+  .container { max-width: 1200px; margin: 0 auto; padding: 24px 16px; }
+  section { margin-bottom: 42px; }
+  h2 { font-size: 22px; margin-bottom: 16px; display: flex; align-items: center; gap: 10px; color: #fff; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; backdrop-filter: blur(10px); transition: 0.2s; }
+  .card:hover { border-color: rgba(245, 197, 66, 0.4); transform: translateY(-2px); }
+  .btn { background: linear-gradient(135deg, #f5c542, #e09f1f); color: #111; border: none; padding: 10px 16px; border-radius: 10px; font-weight: 700; cursor: pointer; transition: 0.2s; font-size: 14px; }
+  .btn:hover { filter: brightness(1.1); }
+  .btn-secondary { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid var(--border); }
+  .btn-secondary.active { background: var(--gold); color: #111; }
+  .filters { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+
+  /* Character & Weapon Visual Badges */
+  .char-header { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+  .avatar-box { width: 64px; height: 64px; border-radius: 14px; background: linear-gradient(135deg, #2b3554, #181e30); display: flex; align-items: center; justify-content: center; border: 2px solid var(--gold); position: relative; overflow: hidden; flex-shrink: 0; }
+  .tier-badge { position: absolute; top: 4px; right: 4px; background: var(--gold); color: #000; font-size: 10px; font-weight: 900; padding: 1px 5px; border-radius: 4px; }
+  .gear-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .gear-item { background: rgba(0,0,0,0.3); padding: 8px; border-radius: 10px; display: flex; align-items: center; gap: 8px; border: 1px solid rgba(255,255,255,0.06); }
+  .gear-icon { width: 34px; height: 34px; border-radius: 8px; background: rgba(245,197,66,0.15); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .gear-info small { display: block; color: var(--muted); font-size: 10px; text-transform: uppercase; }
+  .gear-info span { font-size: 12px; font-weight: 600; color: #fff; }
+
+  /* Clean Status UI */
+  .stat-list { border-top: 1px solid var(--border); padding-top: 10px; }
+  .stat-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.04); font-size: 13px; }
+  .stat-row:last-child { border-bottom: none; }
+  .stat-label { color: var(--muted); }
+  .stat-val { font-weight: 700; background: rgba(255,255,255,0.07); padding: 2px 8px; border-radius: 6px; color: #fff; }
+
+  /* Wish & Warp 1:1 Animation Overlay */
+  .wish-overlay { position: fixed; inset: 0; background: radial-gradient(circle at center, #090d1a 0%, #000 100%); z-index: 9999; display: none; flex-direction: column; justify-content: center; align-items: center; overflow: hidden; }
+  .skip-btn { position: absolute; top: 24px; right: 24px; background: rgba(255,255,255,0.15); color: #fff; border: 1px solid rgba(255,255,255,0.3); padding: 8px 18px; border-radius: 20px; cursor: pointer; z-index: 10; font-weight: 600; }
+  .genshin-meteor { width: 16px; height: 16px; border-radius: 50%; background: #fff; position: relative; animation: meteorFall 1.8s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+  .genshin-meteor.star5 { box-shadow: 0 0 45px 22px #ffd700, 0 0 100px 50px #ff8c00; }
+  .genshin-meteor.star4 { box-shadow: 0 0 45px 22px #c084fc, 0 0 100px 50px #7e22ce; }
+  .genshin-meteor.star3 { box-shadow: 0 0 40px 18px #60a5fa, 0 0 90px 40px #2563eb; }
+  .genshin-meteor::after { content: ''; position: absolute; top: -180px; left: -2px; width: 20px; height: 190px; background: linear-gradient(to top, rgba(255,255,255,0.9), transparent); transform: rotate(-32deg); }
+  @keyframes meteorFall {
+    0% { transform: translate(320px, -420px) scale(0.4); opacity: 0; }
+    25% { opacity: 1; }
+    85% { transform: translate(0, 0) scale(1.6); filter: brightness(2.2); }
+    100% { transform: scale(45); opacity: 0; }
+  }
+  .hsr-ticket { width: 220px; height: 340px; border-radius: 18px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 22px; letter-spacing: 2px; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,0.5); animation: hsrDoor 2s ease-out forwards; }
+  .hsr-ticket.star5 { background: linear-gradient(135deg, #ff595e, #ffca3a, #8ac926, #1982c4, #6a4c93); background-size: 300% 300%; box-shadow: 0 0 90px rgba(255, 215, 0, 0.9); }
+  .hsr-ticket.star4 { background: linear-gradient(135deg, #9d4edd, #5a189a, #3c096c); box-shadow: 0 0 70px rgba(157, 78, 221, 0.8); }
+  .hsr-ticket.star3 { background: linear-gradient(135deg, #3b82f6, #1d4ed8); box-shadow: 0 0 50px rgba(59, 130, 246, 0.7); }
+  @keyframes hsrDoor {
+    0% { transform: scale(0.1) rotateY(90deg); opacity: 0; }
+    50% { transform: scale(1.08) rotateY(0deg); opacity: 1; }
+    82% { transform: scale(1.15); filter: brightness(2); }
+    100% { transform: scale(28); opacity: 0; }
+  }
+  .wish-result-card { background: rgba(20,25,40,0.95); border: 2px solid var(--gold); padding: 28px; border-radius: 20px; text-align: center; max-width: 420px; width: 90%; animation: popIn 0.35s ease; }
+  @keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+  /* Music Player */
+  .music-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin-top: 14px; }
+  .track-item { background: rgba(0,0,0,0.3); padding: 10px 14px; border-radius: 10px; border: 1px solid var(--border); cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+  .track-item.playing { border-color: var(--gold); background: rgba(245, 197, 66, 0.12); }
+  .promo-code { background: rgba(245,197,66,0.12); border: 1px dashed var(--gold); padding: 8px 14px; border-radius: 8px; cursor: pointer; font-family: monospace; font-size: 14px; color: var(--gold); display: inline-block; margin: 4px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">✦ HoYoVerse Hub UZ</div>
+  <nav>
+    <a href="#banners">Bannerlar</a>
+    <a href="#builds">Buildlar & Status</a>
+    <a href="#wish">Wish / Warp</a>
+    <a href="#news">News & Kodlar</a>
+    <a href="#music">Musiqa (Columbina +)</a>
+    <a href="#tools">Resin & Leaderboard</a>
+  </nav>
+  <div class="wallet">
+    <span class="pill">✦ <span id="primo-count">2000</span> Primo</span>
+    <span class="pill">❖ <span id="jade-count">2000</span> Jade</span>
+    <button class="btn" onclick="claimDaily()">+160 Kunlik Sovg'a</button>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- BANNERS & LIVE COUNTDOWN -->
+  <section id="banners">
+    <h2>🔥 Joriy Bannerlar & Jonli Taymer</h2>
+    <div class="grid-2">
+      <div class="card">
+        <span style="color:var(--blue);font-size:12px;font-weight:700;">GENSHIN IMPACT 7.2 PHASE 2</span>
+        <h3 style="margin:6px 0;">Zibai & Linnea Rerun</h3>
+        <p style="color:var(--muted);font-size:13px;">24 Noy 2026 – 15 Dek 2026</p>
+        <div style="margin-top:12px;font-size:18px;font-weight:800;color:var(--gold);" id="genshin-timer">Yuklanmoqda...</div>
+      </div>
+      <div class="card">
+        <span style="color:var(--purple);font-size:12px;font-weight:700;">HONKAI: STAR RAIL 4.7 PHASE 2</span>
+        <h3 style="margin:6px 0;">Aha • Acheron • DHIL • Jing Yuan</h3>
+        <p style="color:var(--muted);font-size:13px;">2 Dek 2026 – 22 Dek 2026</p>
+        <div style="margin-top:12px;font-size:18px;font-weight:800;color:var(--gold);" id="hsr-timer">Yuklanmoqda...</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHARACTERS, WEAPONS & CLEAN STATUS UI -->
+  <section id="builds">
+    <h2>⚔️ Personajlar, Qurollar va Tartibli Statuslar (<span id="char-total">0</span>)</h2>
+    <div class="filters">
+      <button class="btn btn-secondary active" onclick="filterChars('ALL', this)">Barchasi</button>
+      <button class="btn btn-secondary" onclick="filterChars('Genshin', this)">Genshin Impact</button>
+      <button class="btn btn-secondary" onclick="filterChars('HSR', this)">Honkai: Star Rail</button>
+    </div>
+    <div class="grid-3" id="char-grid"></div>
+  </section>
+
+  <!-- 1:1 WISH & WARP SIMULATOR -->
+  <section id="wish">
+    <h2>🌠 Wish & Warp Simulyatori (1-ga-1 O'yin Animatsiyasi)</h2>
+    <div class="card">
+      <div class="filters">
+        <button class="btn btn-secondary active" id="mode-genshin" onclick="setWishGame('Genshin')">✦ Genshin Wish (Zibai)</button>
+        <button class="btn btn-secondary" id="mode-hsr" onclick="setWishGame('HSR')">❖ HSR Warp (Acheron / Aha)</button>
+      </div>
+      <div style="display:flex;gap:20px;flex-wrap:wrap;margin-bottom:16px;font-size:14px;">
+        <div>Joriy Pity (5★): <strong id="pity-val" style="color:var(--gold);">0</strong> / 90</div>
+        <div>50/50 Holati: <strong id="guarantee-val" style="color:var(--blue);">50 / 50</strong></div>
+        <div>Jami Pullar: <strong id="total-pulls">0</strong></div>
+      </div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;">
+        <button class="btn" onclick="doWish(1)">1x Ochish (160)</button>
+        <button class="btn" onclick="doWish(10)">10x Ochish (1600)</button>
+        <button class="btn btn-secondary" onclick="addFreeCurrency()">+1,600 Bepul Qo'shish</button>
+      </div>
+      <div style="margin-top:16px;">
+        <strong style="font-size:13px;color:var(--muted);">★ Tushgan 5★ va 4★ Tarixi:</strong>
+        <div id="wish-history" style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MUSIC PLAYER WITH COLUMBINA LULLABY -->
+  <section id="music">
+    <h2>🎧 Musiqa Pleyeri (Columbina Lullaby + OST To'plami)</h2>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+        <div>
+          <span id="track-cat" style="font-size:12px;color:var(--gold);font-weight:700;">GENSHIN IMPACT • VOCAL / LULLABY</span>
+          <h3 id="track-title" style="margin:4px 0;">Columbina — Lullaby (A Winter Night's Lazzo)</h3>
+          <p id="track-desc" style="font-size:13px;color:var(--muted);">Columbinaning mashhur sokin allasi (sintezator + vokal ohang).</p>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <button class="btn btn-secondary" onclick="prevTrack()">⏮</button>
+          <button class="btn" id="play-btn" onclick="togglePlay()">▶ Ijro etish</button>
+          <button class="btn btn-secondary" onclick="nextTrack()">⏭</button>
+        </div>
+      </div>
+      <div class="music-list" id="playlist-box"></div>
+    </div>
+  </section>
+
+  <!-- NEWS & PROMO CODES -->
+  <section id="news">
+    <h2>📰 Yangiliklar & Faol Promo-kodlar</h2>
+    <div class="grid-2">
+      <div class="card">
+        <span style="color:var(--gold);font-size:12px;font-weight:700;">YANGI VERSIYA • 15 DEK 2026</span>
+        <h3 style="margin:6px 0;">Genshin Impact Version 7.3 Pre-Install</h3>
+        <p style="font-size:13px;color:var(--muted);line-height:1.5;">Yangi Snezhnaya hududi, yangi bosslar va 1,600 Primogem bayram sovg'asi tayyorlanmoqda.</p>
+      </div>
+      <div class="card">
+        <span style="color:var(--purple);font-size:12px;font-weight:700;">LIVESTREAM • 22 DEK 2026</span>
+        <h3 style="margin:6px 0;">Honkai: Star Rail Patch 4.8 Anonsi</h3>
+        <p style="font-size:13px;color:var(--muted);line-height:1.5;">Yangi Elation yo'li kengaytmasi va 300 Stellar Jade livestream kodlari e'lon qilinadi.</p>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px;">
+      <h4 style="margin-bottom:8px;">🎁 Faol Promo-kodlar (Nusxalash uchun ustiga bosing):</h4>
+      <div class="promo-code" onclick="copyCode('GENSHIN72GIFT')">GENSHIN72GIFT (60 Primo)</div>
+      <div class="promo-code" onclick="copyCode('ZIBAI2026UZ')">ZIBAI2026UZ (10,000 Mora + Exp)</div>
+      <div class="promo-code" onclick="copyCode('HSR47ELATION')">HSR47ELATION (50 Jade)</div>
+      <div class="promo-code" onclick="copyCode('AHAMASK47')">AHAMASK47 (3x Traveler's Guide)</div>
+      <span id="copy-msg" style="font-size:13px;color:#4ade80;margin-left:10px;"></span>
+    </div>
+  </section>
+
+  <!-- RESIN CALCULATOR & LEADERBOARD -->
+  <section id="tools">
+    <h2>⏱️ Resin / Trailblaze Power Kalkulyatori & Top Online</h2>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Resin / Power To'lish Vaqti</h3>
+        <p style="font-size:13px;color:var(--muted);margin:6px 0 12px;">Hozirgi miqdorni kiriting (Max: 200 Resin / 240 Power):</p>
+        <div style="display:flex;gap:10px;">
+          <input type="number" id="resin-input" value="45" min="0" max="240" style="padding:8px 12px;border-radius:8px;border:1px solid var(--border);background:#0b0e17;color:#fff;width:100px;">
+          <button class="btn" onclick="calcResin()">Hisoblash</button>
+        </div>
+        <p id="resin-result" style="margin-top:12px;font-size:14px;color:var(--gold);font-weight:600;"></p>
+      </div>
+      <div class="card">
+        <h3>🏆 Top Online Foydalanuvchilar</h3>
+        <div class="stat-list">
+          <div class="stat-row"><span class="stat-label">1. Traveler_UZ (Online)</span><span class="stat-val">48 soat 20 daq</span></div>
+          <div class="stat-row"><span class="stat-label">2. AcheronMain_77 (Online)</span><span class="stat-val">39 soat 15 daq</span></div>
+          <div class="stat-row"><span class="stat-label">3. ColumbinaFan (Online)</span><span class="stat-val">31 soat 40 daq</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- FULLSCREEN WISH / WARP OVERLAY -->
+<div class="wish-overlay" id="wish-overlay">
+  <button class="skip-btn" onclick="finishWishAnimation()">O'tkazib yuborish ⏭</button>
+  <div id="wish-stage"></div>
+</div>
+
+<script>
+// 1. CHARACTERS, WEAPONS & CLEAN STATUS DATA (Self-contained SVG icons so images never break)
+const svgIcons = {
+  zibai: '<svg width="44" height="44" viewBox="0 0 24 24" fill="#60a5fa"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>',
+  linnea: '<svg width="44" height="44" viewBox="0 0 24 24" fill="#4ade80"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>',
+  acheron: '<svg width="44" height="44" viewBox="0 0 24 24" fill="#c084fc"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>',
+  aha: '<svg width="44" height="44" viewBox="0 0 24 24" fill="#f5c542"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>',
+  sword: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f5c542" stroke-width="2"><path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/></svg>',
+  artifact: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2"><polygon points="12 2 19 21 12 17 5 21 12 2"/></svg>'
+};
+
+const characters = [
+  { name: "Zibai", game: "Genshin", tier: "SS", role: "Hydro Main DPS", icon: svgIcons.zibai, weapon: "Tome of Eternal Tide", artifact: "Heart of Depth (4pc)", stats: { "HP": "34,200", "ATK": "1,380", "CRIT Rate": "76.5%", "CRIT DMG": "192.0%", "Energy Recharge": "145%" } },
+  { name: "Linnea", game: "Genshin", tier: "S", role: "Dendro Sub-DPS", icon: svgIcons.linnea, weapon: "Verity's Bow", artifact: "Deepwood Memories (4pc)", stats: { "HP": "21,400", "Elemental Mastery": "840", "CRIT Rate": "65.0%", "CRIT DMG": "140.0%", "Energy Recharge": "165%" } },
+  { name: "Acheron", game: "HSR", tier: "SS", role: "Lightning Nihility DPS", icon: svgIcons.acheron, weapon: "Along the Passing Shore", artifact: "Pioneer Diver (4pc)", stats: { "HP": "3,120", "ATK": "3,950", "CRIT Rate": "82.4%", "CRIT DMG": "214.0%", "SPD": "134" } },
+  { name: "Aha (Elation)", game: "HSR", tier: "SS", role: "Quantum Follow-Up", icon: svgIcons.aha, weapon: "Mask of Fools (5★)", artifact: "Genius of Brilliant Stars", stats: { "HP": "2,980", "ATK": "3,510", "CRIT Rate": "88.0%", "CRIT DMG": "205.0%", "SPD": "143" } }
+];
+
+function renderChars(filter = "ALL") {
+  const grid = document.getElementById("char-grid");
+  const list = filter === "ALL" ? characters : characters.filter(c => c.game === filter);
+  document.getElementById("char-total").innerText = list.length;
+  grid.innerHTML = list.map(c => `
+    <div class="card">
+      <div class="char-header">
+        <div class="avatar-box">${c.icon}<span class="tier-badge">${c.tier}</span></div>
+        <div>
+          <span style="font-size:11px;color:var(--gold);font-weight:700;">${c.game.toUpperCase()}</span>
+          <h3 style="font-size:18px;">${c.name}</h3>
+          <span style="font-size:12px;color:var(--muted);">${c.role}</span>
+        </div>
+      </div>
+      <div class="gear-row">
+        <div class="gear-item">
+          <div class="gear-icon">${svgIcons.sword}</div>
+          <div class="gear-info"><small>Qurol / LC</small><span>${c.weapon}</span></div>
+        </div>
+        <div class="gear-item">
+          <div class="gear-icon">${svgIcons.artifact}</div>
+          <div class="gear-info"><small>Artifakt / Relic</small><span>${c.artifact}</span></div>
+        </div>
+      </div>
+      <div class="stat-list">
+        ${Object.entries(c.stats).map(([k, v]) => `<div class="stat-row"><span class="stat-label">${k}</span><span class="stat-val">${v}</span></div>`).join("")}
+      </div>
+    </div>
+  `).join("");
+}
+
+function filterChars(type, btn) {
+  document.querySelectorAll("#builds .btn-secondary").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  renderChars(type);
+}
+
+// 2. LIVE COUNTDOWNS
+function updateTimers() {
+  const now = Date.now();
+  const targets = [
+    { id: "genshin-timer", date: new Date("2026-12-15T18:00:00").getTime() },
+    { id: "hsr-timer", date: new Date("2026-12-22T15:00:00").getTime() }
+  ];
+  targets.forEach(t => {
+    const diff = t.date - now;
+    const el = document.getElementById(t.id);
+    if (diff <= 0) { el.innerText = "Yangi Patch Chiqdi!"; return; }
+    const d = Math.floor(diff / 86400000);
+    const h = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, "0");
+    const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, "0");
+    const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, "0");
+    el.innerText = `${d}k ${h}:${m}:${s}`;
+  });
+}
+setInterval(updateTimers, 1000);
+updateTimers();
+
+// 3. WISH & WARP 1:1 SIMULATOR
+let primo = 2000, jade = 2000, pity = 0, totalPulls = 0, guaranteed = false, wishGame = "Genshin";
+let pendingResults = [];
+
+function setWishGame(g) {
+  wishGame = g;
+  document.getElementById("mode-genshin").classList.toggle("active", g === "Genshin");
+  document.getElementById("mode-hsr").classList.toggle("active", g === "HSR");
+}
+
+function updateWalletUI() {
+  document.getElementById("primo-count").innerText = primo;
+  document.getElementById("jade-count").innerText = jade;
+  document.getElementById("pity-val").innerText = pity;
+  document.getElementById("total-pulls").innerText = totalPulls;
+  document.getElementById("guarantee-val").innerText = guaranteed ? "100% Kafolatlangan" : "50 / 50";
+}
+
+function claimDaily() {
+  primo += 160; jade += 160;
+  updateWalletUI();
+  alert("Kunlik sovg'a olindi: +160 Primogem va +160 Stellar Jade!");
+}
+
+function addFreeCurrency() {
+  primo += 1600; jade += 1600;
+  updateWalletUI();
+}
+
+function doWish(count) {
+  const cost = count * 160;
+  if (wishGame === "Genshin") {
+    if (primo < cost) return alert("Primogem yetarli emas! Bepul qo'shish tugmasini bosing.");
+    primo -= cost;
+  } else {
+    if (jade < cost) return alert("Stellar Jade yetarli emas! Bepul qo'shish tugmasini bosing.");
+    jade -= cost;
+  }
+
+  pendingResults = [];
+  let maxStar = 3;
+
+  for (let i = 0; i < count; i++) {
+    pity++; totalPulls++;
+    let rate5 = pity >= 74 ? 0.006 + (pity - 73) * 0.06 : 0.006;
+    const r = Math.random();
+    if (r < rate5 || pity >= 90) {
+      pity = 0;
+      maxStar = 5;
+      const won = guaranteed || Math.random() < 0.5;
+      guaranteed = !won;
+      const name = wishGame === "Genshin" ? (won ? "Zibai (5★)" : "Diluc (5★)") : (won ? "Acheron / Aha (5★)" : "Welt (5★)");
+      pendingResults.push({ name, star: 5 });
+    } else if (r < rate5 + 0.051 || (count === 10 && i === 9 && maxStar < 4)) {
+      if (maxStar < 4) maxStar = 4;
+      const name = wishGame === "Genshin" ? "Favonius Sword (4★)" : "Good Night and Sleep Well (4★)";
+      pendingResults.push({ name, star: 4 });
+    } else {
+      pendingResults.push({ name: wishGame === "Genshin" ? "Debate Club (3★)" : "Arrows (3★)", star: 3 });
+    }
+  }
+  updateWalletUI();
+  playWishAnimation(maxStar);
+}
+
+function playWishAnimation(maxStar) {
+  const overlay = document.getElementById("wish-overlay");
+  const stage = document.getElementById("wish-stage");
+  overlay.style.display = "flex";
+  if (wishGame === "Genshin") {
+    stage.innerHTML = `<div class="genshin-meteor star${maxStar}"></div>`;
+  } else {
+    stage.innerHTML = `<div class="hsr-ticket star${maxStar}">${maxStar}★ WARP</div>`;
+  }
+  window.wishTimer = setTimeout(finishWishAnimation, 1850);
+}
+
+function finishWishAnimation() {
+  clearTimeout(window.wishTimer);
+  const stage = document.getElementById("wish-stage");
+  const hist = document.getElementById("wish-history");
+  pendingResults.forEach(item => {
+    if (item.star >= 4) {
+      const tag = document.createElement("span");
+      tag.className = "pill";
+      tag.style.borderColor = item.star === 5 ? "var(--gold)" : "var(--purple)";
+      tag.style.color = item.star === 5 ? "var(--gold)" : "var(--purple)";
+      tag.innerText = item.name;
+      hist.prepend(tag);
+    }
+  });
+  stage.innerHTML = `
+    <div class="wish-result-card">
+      <h3 style="color:var(--gold);margin-bottom:12px;">${wishGame} Natijalari</h3>
+      <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:16px;">
+        ${pendingResults.map(r => `<div style="padding:6px;border-radius:8px;background:rgba(255,255,255,0.06);color:${r.star===5?'#f5c542':r.star===4?'#c084fc':'#94a3b8'};font-weight:700;">${r.name}</div>`).join("")}
+      </div>
+      <button class="btn" onclick="closeWishOverlay()">Davom etish</button>
+    </div>
+  `;
+}
+
+function closeWishOverlay() {
+  document.getElementById("wish-overlay").style.display = "none";
+}
+
+// 4. BUILT-IN WEB AUDIO SYNTHESIZER MUSIC PLAYER (Works offline without external MP3s!)
+const tracks = [
+  { title: "Columbina — Lullaby (Harbinger)", cat: "GENSHIN • LULLABY", desc: "A Winter Night's Lazzo sokin alla melodiyasi.", notes: [329.63, 392.00, 493.88, 440.00, 392.00, 329.63, 293.66, 329.63], tempo: 650 },
+  { title: "Space Walk — Herta Space Station", cat: "HSR • AMBIENT", desc: "Koinot stansiyasidagi yengil elektron ohang.", notes: [261.63, 329.63, 392.00, 523.25, 493.88, 392.00], tempo: 450 },
+  { title: "Liyue — Sunset Reflections", cat: "GENSHIN • PIANO", desc: "Liyue tog'lari ustidagi sokin pentatonik musiqa.", notes: [293.66, 329.63, 392.00, 440.00, 587.33, 440.00], tempo: 550 },
+  { title: "Samudrartha — Imbibitor Lunae", cat: "HSR • EPIC", desc: "Scalegorge Waterscape dramatik motivlari.", notes: [220.00, 261.63, 329.63, 440.00, 392.00, 329.63], tempo: 400 },
+  { title: "Minecraft — Overworld Day (Piano)", cat: "MINECRAFT • CHILL", desc: "Sokin qurilish va dam olish uchun piano.", notes: [261.63, 293.66, 329.63, 392.00, 329.63, 293.66], tempo: 700 }
+];
+
+let currentTrack = 0, isPlaying = false, audioCtx = null, noteTimer = null, step = 0;
+
+function renderPlaylist() {
+  document.getElementById("playlist-box").innerHTML = tracks.map((t, i) => `
+    <div class="track-item ${i === currentTrack ? 'playing' : ''}" onclick="selectTrack(${i})">
+      <div><strong style="font-size:13px;display:block;">${t.title}</strong><small style="color:var(--muted);">${t.cat}</small></div>
+      <span>${i === currentTrack && isPlaying ? '🔊' : '▶'}</span>
+    </div>
+  `).join("");
+  document.getElementById("track-title").innerText = tracks[currentTrack].title;
+  document.getElementById("track-cat").innerText = tracks[currentTrack].cat;
+  document.getElementById("track-desc").innerText = tracks[currentTrack].desc;
+}
+
+function playNote(freq) {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = "sine";
+  osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+  gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1.2);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start();
+  osc.stop(audioCtx.currentTime + 1.2);
+}
+
+function togglePlay() {
+  isPlaying = !isPlaying;
+  document.getElementById("play-btn").innerText = isPlaying ? "⏸ To'xtatish" : "▶ Ijro etish";
+  clearInterval(noteTimer);
+  if (isPlaying) {
+    step = 0;
+    const t = tracks[currentTrack];
+    playNote(t.notes[0]);
+    noteTimer = setInterval(() => {
+      step = (step + 1) % t.notes.length;
+      playNote(t.notes[step]);
+    }, t.tempo);
+  }
+  renderPlaylist();
+}
+
+function selectTrack(idx) {
+  currentTrack = idx;
+  if (!isPlaying) togglePlay();
+  else { isPlaying = false; togglePlay(); }
+}
+
+function nextTrack() { selectTrack((currentTrack + 1) % tracks.length); }
+function prevTrack() { selectTrack((currentTrack - 1 + tracks.length) % tracks.length); }
+
+// 5. PROMO CODES & RESIN CALCULATOR
+function copyCode(code) {
+  navigator.clipboard?.writeText(code);
+  document.getElementById("copy-msg").innerText = `✓ "${code}" nusxalandi!`;
+  setTimeout(() => document.getElementById("copy-msg").innerText = "", 2500);
+}
+
+function calcResin() {
+  const val = parseInt(document.getElementById("resin-input").value) || 0;
+  const max = 200;
+  if (val >= max) {
+    document.getElementById("resin-result").innerText = "Resin allaqachon to'lgan!";
+    return;
+  }
+  const mins = (max - val) * 8;
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  document.getElementById("resin-result").innerText = `To'lishiga ${h} soat ${m} daqiqa qoldi.`;
+}
+
+renderChars();
+renderPlaylist();
+calcResin();
+</script>
+</body>
+</html>
